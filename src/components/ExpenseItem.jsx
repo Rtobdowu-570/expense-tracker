@@ -2,9 +2,11 @@ import { formatCurrency } from '../utils/formatCurrency';
 import { formatShortDate } from '../utils/formatDate';
 import { getCategory } from '../constants/categories';
 import RowMenu from './RowMenu';
+import { useExpenseContext } from '../context/ExpenseContext';
 
-function ExpenseItem({ expense, menuOpen, onToggleMenu, onEdit, onDelete }) {
+function ExpenseItem({ expense, menuOpen, onToggleMenu}) {
   const category = getCategory(expense.category);
+  const { deleteExpense, setEditingExpense } = useExpenseContext();
   const title = expense.note || category?.label || 'Expense';
 
   return (
@@ -34,7 +36,8 @@ function ExpenseItem({ expense, menuOpen, onToggleMenu, onEdit, onDelete }) {
         >
           &#183;&#183;&#183;
         </button>
-        {menuOpen && <RowMenu onEdit={onEdit} onDelete={onDelete} />}
+        {menuOpen && <RowMenu
+          onEdit={() => { setEditingExpense(expense); onToggleMenu() }}  onDelete={() => deleteExpense(expense.id)}/>}
       </div>
     </li>
   );

@@ -1,4 +1,4 @@
-function RowMenu({ onEdit, onDuplicate, onDelete }) {
+function RowMenu({ onEdit, onDuplicate = () => {}, onDelete }) {
   return (
     <div className="rowmenu">
       <button type="button" className="edit-btn" onClick={onEdit}>Edit</button>

@@ -4,7 +4,7 @@ import EmptyState from './EmptyState';
 import ExpenseItem from './ExpenseItem';
 import { groupByDate } from '../utils/groupByDate';
 
-function ExpenseList({ expenses, totalCount, onEdit, onDelete, onClearFilters, children }) {
+function ExpenseList({ expenses, totalCount, onClearFilters, children }) {
   const [openMenuId, setOpenMenuId] = useState(null);
 
   const toggleMenu = (id) => setOpenMenuId((current) => (current === id ? null : id));
@@ -23,8 +23,7 @@ function ExpenseList({ expenses, totalCount, onEdit, onDelete, onClearFilters, c
             expense={expense}
             menuOpen={openMenuId === expense.id}
             onToggleMenu={() => toggleMenu(expense.id)}
-            onEdit={() => onEdit(expense)}
-            onDelete={() => onDelete(expense.id)}
+            onEdit={() => (expense)}
           />
         ))}
       </DateGroup>

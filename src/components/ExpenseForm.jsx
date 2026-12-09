@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CATEGORIES } from '../constants/categories';
 import { roundMoney } from '../utils/roundMoney';
+import { useExpenseContext } from '../context/ExpenseContext';
+import { createId } from '../utils/createId';
 
 function todayLocal() {
   const now = new Date();
@@ -31,13 +33,15 @@ function monthLabel(value) {
   return parsed.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
-function ExpenseForm({ addExpense }) {
-  const [amount, setAmount] = useState('');
-  const [categoryId, setCategoryId] = useState(CATEGORIES[0].id);
-  const [date, setDate] = useState(todayLocal);
-  const [note, setNote] = useState('');
+function ExpenseForm() {
+  const { dispatch, editingExpense } = useExpenseContext();
+  const [amount, setAmount] = useState(editingExpense ? String(editingExpense.amount) : '');
+  const [categoryId, setCategoryId] = useState(editingExpense?.category ?? CATEGORIES[0].id);
+  const [date, setDate] = useState(editingExpense?.date ?? todayLocal);
+  const [note, setNote] = useState(editingExpense?.note ?? '');
   const [amountError, setAmountError] = useState('');
   const [dateError, setDateError] = useState('');
+
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -48,15 +52,19 @@ function ExpenseForm({ addExpense }) {
     setDateError(badDate);
     if (error || badDate) return;
 
-    addExpense({
-      // id is assigned by useExpenses
-      amount: roundMoney(amount),
-      category: categoryId,
-      date,
-      note: note.trim(),
+    dispatch({
+      type: 'ADD_EXPENSE',
+      payload: {
+        id: createId(),
+        amount: roundMoney(amount),
+        category: categoryId,
+        date,
+        note: note.trim(),
+      },
     });
-    setAmount('');
-    setNote('');
+
+    setAmount('')
+    setNote('')
   }
 
   return (

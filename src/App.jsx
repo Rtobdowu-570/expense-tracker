@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useExpenses } from './hooks/useExpenses';
+import { useExpenseContext } from './context/ExpenseContext';
 import { filterExpenses } from './utils/filterExpenses';
 import { calculateTotals } from './utils/calculateTotals';
 
@@ -16,9 +16,8 @@ const MONTH_LABEL = new Date().toLocaleDateString('en-US', { month: 'long', year
 
 export default function App() {
   const {
-    expenses, addExpense, updateExpense, removeExpense,
-    lastDeleted, undoRemove,
-  } = useExpenses();
+    expenses, lastDeleted, undoDelete, editingExpense
+  } = useExpenseContext();
 
   const [filters, setFilters] = useState(NO_FILTERS);
   const [view, setView] = useState('dashboard');
@@ -50,13 +49,10 @@ export default function App() {
         />
 
         <div className="columns">
-          <ExpenseForm addExpense={addExpense} />
-
+          <ExpenseForm key={editingExpense?.id ?? 'new'}  />
           <ExpenseList
             expenses={filtered}
             totalCount={expenses.length}
-            onEdit={updateExpense}
-            onDelete={removeExpense}
             onClearFilters={() => setFilters(NO_FILTERS)}
           >
             <FilterBar
@@ -70,7 +66,7 @@ export default function App() {
       {lastDeleted && (
         <UndoBar
           label={`Deleted "${lastDeleted.note || 'expense'}"`}
-          onUndo={undoRemove}
+          onUndo={undoDelete}
         />
       )}
     </div>
